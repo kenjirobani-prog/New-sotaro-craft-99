@@ -1,0 +1,602 @@
+/* ============================================================
+   SOTARO CRAFT 99 - スタイルシート
+   マインクラフト風ピクセルデザイン
+   ============================================================ */
+
+/* ---- リセット ---- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- ボディ：ブロック格子背景 ---- */
+body {
+  font-family: 'Courier New', Courier, monospace;
+  min-height: 100vh;
+  /* 暗い夜空グラデーション */
+  background-color: #0d1117;
+  /* 格子模様（マイクラのブロックっぽい雰囲気） */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px, transparent 31px,
+      rgba(255, 255, 255, 0.04) 31px, rgba(255, 255, 255, 0.04) 32px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px, transparent 31px,
+      rgba(255, 255, 255, 0.04) 31px, rgba(255, 255, 255, 0.04) 32px
+    );
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 24px;
+}
+
+/* ============================================================
+   タイトルバー
+   ============================================================ */
+#title-bar {
+  width: 100%;
+  background: #2d1b00;
+  border-bottom: 4px solid #000;
+  box-shadow: 0 4px 0 #000, inset 0 -3px 0 #6b3a10;
+  text-align: center;
+  padding: 10px 8px;
+}
+
+#title-text {
+  font-size: clamp(1.1rem, 4.5vw, 2rem);
+  font-weight: bold;
+  color: #FFD700;
+  /* 立体的なピクセル文字の影 */
+  text-shadow:
+    3px 3px 0 #8B4513,
+    -1px  0  0 #000,
+     0  -1px 0 #000,
+     1px  0  0 #000,
+     0   1px 0 #000;
+  letter-spacing: 2px;
+}
+
+/* ============================================================
+   メインゲームエリア
+   ============================================================ */
+#game-area {
+  width: 100%;
+  max-width: 700px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ============================================================
+   バトルシーン
+   ============================================================ */
+#battle-scene {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  min-height: 210px;
+  padding: 12px 10px 14px;
+  /* 洞窟風の暗い石テクスチャ */
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(80, 80, 80, 0.08) 0px, rgba(80, 80, 80, 0.08) 1px,
+      transparent 1px, transparent 48px
+    ),
+    linear-gradient(to bottom, #1c1c2e, #0a0a14);
+  border: 3px solid #555;
+  border-right-color:  #222;
+  border-bottom-color: #222;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.5), 2px 2px 0 #000;
+  /* 地面ライン（グラスブロック風） */
+  border-bottom: 6px solid #3a5c1a;
+}
+
+/* ---- コンバタント共通 ---- */
+.combatant-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  max-width: 45%;
+}
+
+.combatant-name {
+  font-size: 0.65rem;
+  font-weight: bold;
+  color: #FFD700;
+  letter-spacing: 2px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ---- HPバー ---- */
+.hp-bar-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.hp-bar-bg {
+  width: 100%;
+  height: 12px;
+  background: #111;
+  border: 2px solid #555;
+  border-right-color:  #333;
+  border-bottom-color: #333;
+}
+
+.hp-bar {
+  height: 100%;
+  width: 100%;
+  background: #4CAF50;
+  /* HP変化をなめらかに */
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+/* 敵HPは常に赤 */
+.enemy-bar {
+  background: #e53935;
+}
+
+.hp-text {
+  font-size: 0.6rem;
+  color: #aaa;
+  letter-spacing: 1px;
+}
+
+/* ---- VS ラベル ---- */
+#vs-label {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #FF6B6B;
+  text-shadow: 2px 2px 0 #000, 0 0 20px rgba(255,100,100,0.5);
+  padding: 0 8px;
+  flex-shrink: 0;
+  align-self: center;
+  letter-spacing: 1px;
+}
+
+/* ---- ダメージ数値フロートレイヤー ---- */
+#damage-layer {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.damage-number {
+  position: absolute;
+  font-size: 1.5rem;
+  font-weight: bold;
+  pointer-events: none;
+  transform: translateX(-50%);
+  text-shadow: 2px 2px 0 #000;
+  animation: floatDamage 0.9s ease-out forwards;
+}
+
+.damage-enemy { color: #FFD700; }  /* 敵へのダメージは金色 */
+.damage-hero  { color: #FF5252; }  /* 主人公へのダメージは赤 */
+
+@keyframes floatDamage {
+  0%   { opacity: 1; transform: translateX(-50%) translateY(0px); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-65px); }
+}
+
+/* ============================================================
+   スプライト共通
+   ============================================================ */
+.sprite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  image-rendering: pixelated;
+}
+
+/* ダメージ時シェイクアニメーション */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-7px); }
+  40%       { transform: translateX(7px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.sprite.shake {
+  animation: shake 0.35s ease;
+}
+
+/* ============================================================
+   主人公スプライト（スティーブ風）
+   ============================================================ */
+.hero-head {
+  width: 38px;
+  height: 38px;
+  background: #F5CBA7;  /* 肌色 */
+  border: 2px solid #000;
+  position: relative;
+  box-shadow: inset -4px -4px 0 rgba(0,0,0,0.2);
+}
+/* 目 */
+.hero-head::before {
+  content: '';
+  position: absolute;
+  top: 11px; left: 7px;
+  width: 7px; height: 7px;
+  background: #333;
+  box-shadow: 14px 0 0 #333;  /* 右目 */
+}
+/* 口 */
+.hero-head::after {
+  content: '';
+  position: absolute;
+  bottom: 8px; left: 10px;
+  width: 16px; height: 4px;
+  background: #C0392B;
+  box-shadow: 0 3px 0 #922B21;
+}
+
+.hero-mid {
+  display: flex;
+}
+/* 腕（左右共通） */
+.hero-arm-l,
+.hero-arm-r {
+  width: 10px;
+  height: 32px;
+  background: #5B84D0;  /* 青シャツ袖 */
+  border: 2px solid #000;
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,0.25);
+}
+/* 胴体 */
+.hero-body {
+  width: 30px;
+  height: 34px;
+  background: #5B84D0;  /* 青シャツ */
+  border: 2px solid #000;
+  box-shadow: inset -3px -3px 0 rgba(0,0,0,0.25);
+}
+/* 脚 */
+.hero-legs {
+  display: flex;
+  gap: 3px;
+}
+.hero-leg {
+  width: 14px;
+  height: 28px;
+  background: #2E4E8A;  /* 紺ズボン */
+  border: 2px solid #000;
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,0.3);
+}
+
+/* ============================================================
+   敵スプライト（クリーパー風）
+   ============================================================ */
+.enemy-head {
+  width: 48px;
+  height: 48px;
+  background: #5BA85B;  /* 緑 */
+  border: 2px solid #000;
+  position: relative;
+  box-shadow: inset -5px -5px 0 rgba(0,0,0,0.25);
+}
+/* 目（怒り顔） */
+.enemy-head::before {
+  content: '';
+  position: absolute;
+  top: 13px; left: 9px;
+  width: 9px; height: 9px;
+  background: #111;
+  box-shadow: 18px 0 0 #111;  /* 右目 */
+}
+/* クリーパー風の口（Nの字型） */
+.enemy-head::after {
+  content: '';
+  position: absolute;
+  bottom: 9px; left: 13px;
+  width: 5px; height: 5px;
+  background: #222;
+  box-shadow:
+     5px  0px 0 #222,  /* 右上 */
+     0px  5px 0 #222,  /* 左中 */
+    10px  5px 0 #222,  /* 右中 */
+     5px 10px 0 #222;  /* 中下 */
+}
+
+.enemy-body {
+  width: 32px;
+  height: 36px;
+  background: #4E9A4E;  /* 少し暗い緑 */
+  border: 2px solid #000;
+  box-shadow: inset -3px -3px 0 rgba(0,0,0,0.25);
+}
+
+.enemy-legs {
+  display: flex;
+  gap: 4px;
+}
+.enemy-leg {
+  width: 14px;
+  height: 26px;
+  background: #3D7A3D;  /* 暗い緑 */
+  border: 2px solid #000;
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,0.3);
+}
+
+/* ============================================================
+   タイマーバー
+   ============================================================ */
+#timer-bar-wrap {
+  width: 100%;
+  height: 10px;
+  background: #111;
+  border: 2px solid #444;
+  border-right-color:  #222;
+  border-bottom-color: #222;
+}
+
+#timer-bar {
+  height: 100%;
+  width: 100%;
+  background: #4CAF50;
+}
+
+/* ============================================================
+   問題エリア
+   ============================================================ */
+#problem-area {
+  background: rgba(0, 0, 0, 0.65);
+  border: 3px solid #555;
+  border-right-color:  #222;
+  border-bottom-color: #222;
+  box-shadow: 2px 2px 0 #000;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+#question-display {
+  text-align: center;
+}
+
+#question-text {
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  font-weight: bold;
+  color: #ffffff;
+  letter-spacing: 6px;
+  text-shadow: 2px 2px 0 #000, 0 0 24px rgba(255, 220, 50, 0.3);
+}
+
+/* 正解フラッシュ */
+#question-text.flash-correct {
+  color: #69f0ae;
+  text-shadow: 0 0 16px #69f0ae, 2px 2px 0 #000;
+}
+/* 不正解フラッシュ */
+#question-text.flash-wrong {
+  color: #FF5252;
+  text-shadow: 0 0 16px #FF5252, 2px 2px 0 #000;
+}
+
+#answer-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+#answer-input {
+  font-family: inherit;
+  font-size: 1.5rem;
+  width: 110px;
+  padding: 8px 10px;
+  background: #111;
+  color: #fff;
+  border: 3px solid #777;
+  border-right-color:  #444;
+  border-bottom-color: #444;
+  text-align: center;
+  outline: none;
+}
+
+#answer-input:focus {
+  border-color: #FFD700;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+}
+
+#submit-btn {
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: bold;
+  padding: 9px 20px;
+  background: #4a7c1f;
+  color: #fff;
+  border: 3px solid #6aaa2a;
+  border-right-color:  #2a5a0a;
+  border-bottom-color: #2a5a0a;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #000;
+  transition: filter 0.05s;
+}
+#submit-btn:hover  { background: #6aaa2a; }
+#submit-btn:active {
+  border-color: #2a5a0a;
+  border-right-color:  #6aaa2a;
+  border-bottom-color: #6aaa2a;
+  filter: brightness(0.85);
+}
+
+/* ============================================================
+   ステータスパネル
+   ============================================================ */
+#stats-panel {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.stat-box {
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid #555;
+  border-right-color:  #222;
+  border-bottom-color: #222;
+  padding: 6px 14px;
+  text-align: center;
+  min-width: 76px;
+}
+
+.stat-label {
+  font-size: 0.55rem;
+  color: #888;
+  letter-spacing: 2px;
+  display: block;
+}
+
+.stat-value {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #FFD700;
+  text-shadow: 1px 1px 0 #000;
+  display: block;
+}
+
+/* ============================================================
+   オーバーレイ（スタート / ゲームオーバー）
+   ============================================================ */
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+#overlay.hidden {
+  display: none;
+}
+
+#overlay-box {
+  background: #141414;
+  border: 4px solid #666;
+  border-right-color:  #222;
+  border-bottom-color: #222;
+  box-shadow: 4px 4px 0 #000;
+  padding: 36px 44px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 280px;
+  max-width: 90vw;
+}
+
+#overlay-title {
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-weight: bold;
+  color: #FFD700;
+  text-shadow: 3px 3px 0 #8B4513, 1px 1px 0 #000;
+  letter-spacing: 3px;
+}
+
+#overlay-body {
+  color: #ccc;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+#overlay-btn {
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: bold;
+  padding: 12px 28px;
+  background: #4a7c1f;
+  color: #fff;
+  border: 3px solid #6aaa2a;
+  border-right-color:  #2a5a0a;
+  border-bottom-color: #2a5a0a;
+  cursor: pointer;
+  letter-spacing: 2px;
+  text-shadow: 1px 1px 0 #000;
+  margin-top: 8px;
+}
+#overlay-btn:hover  { background: #6aaa2a; }
+#overlay-btn:active { filter: brightness(0.85); }
+
+/* ============================================================
+   ENEMY DOWN! バナー
+   ============================================================ */
+#enemy-down-banner {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(1.8rem, 7vw, 3rem);
+  font-weight: bold;
+  color: #FFD700;
+  text-shadow: 3px 3px 0 #000, 0 0 30px rgba(255, 215, 0, 0.9);
+  letter-spacing: 4px;
+  z-index: 50;
+  pointer-events: none;
+  display: none;
+}
+
+#enemy-down-banner.active {
+  display: block;
+  animation: enemyDownAnim 1.5s ease-in-out forwards;
+}
+
+@keyframes enemyDownAnim {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  25%  { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  65%  { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.0); }
+}
+
+/* ============================================================
+   レスポンシブ（スマートフォン対応）
+   ============================================================ */
+@media (max-width: 480px) {
+  #title-text {
+    font-size: 1rem;
+    letter-spacing: 0px;
+  }
+
+  #battle-scene {
+    min-height: 170px;
+    padding: 8px 6px 12px;
+  }
+
+  .hero-head { width: 30px; height: 30px; }
+  .hero-head::before { top: 8px; left: 5px; width: 5px; height: 5px; box-shadow: 11px 0 0 #333; }
+  .hero-arm-l, .hero-arm-r { width: 8px; height: 25px; }
+  .hero-body  { width: 24px; height: 26px; }
+  .hero-leg   { width: 11px; height: 22px; }
+
+  .enemy-head { width: 38px; height: 38px; }
+  .enemy-head::before { top: 10px; left: 7px; width: 7px; height: 7px; box-shadow: 14px 0 0 #111; }
+  .enemy-body { width: 26px; height: 28px; }
+  .enemy-leg  { width: 11px; height: 20px; }
+
+  #question-text { font-size: 1.7rem; letter-spacing: 3px; }
+  #answer-input  { width: 90px; font-size: 1.3rem; }
+
+  .stat-box   { min-width: 62px; padding: 5px 8px; }
+  .stat-value { font-size: 1.1rem; }
+
+  #overlay-box { padding: 24px 20px; }
+}

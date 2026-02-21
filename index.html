@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sotaro craft 99</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header id="title-bar">
+    <h1 id="title-text">⚔ Sotaro craft 99 ⚔</h1>
+  </header>
+
+  <main id="game-area">
+
+    <section id="battle-scene">
+      <div id="hero-side" class="combatant-side">
+        <div class="combatant-name">SOTARO</div>
+        <div class="hp-bar-wrap">
+          <div class="hp-bar-bg">
+            <div id="hero-hp-bar" class="hp-bar"></div>
+          </div>
+          <span id="hero-hp-text" class="hp-text">100/100</span>
+        </div>
+        <div id="hero-sprite" class="sprite">
+          <div class="hero-head"></div>
+          <div class="hero-mid">
+            <div class="hero-arm-l"></div>
+            <div class="hero-body"></div>
+            <div class="hero-arm-r"></div>
+          </div>
+          <div class="hero-legs">
+            <div class="hero-leg"></div>
+            <div class="hero-leg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="vs-label">VS</div>
+
+      <div id="enemy-side" class="combatant-side">
+        <div class="combatant-name" id="enemy-name">MONSTER</div>
+        <div class="hp-bar-wrap">
+          <div class="hp-bar-bg">
+            <div id="enemy-hp-bar" class="hp-bar enemy-bar"></div>
+          </div>
+          <span id="enemy-hp-text" class="hp-text">72/72</span>
+        </div>
+        <div id="enemy-sprite" class="sprite">
+          <div class="enemy-head"></div>
+          <div class="enemy-body"></div>
+          <div class="enemy-legs">
+            <div class="enemy-leg"></div>
+            <div class="enemy-leg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="damage-layer"></div>
+    </section>
+
+    <div id="timer-bar-wrap">
+      <div id="timer-bar"></div>
+    </div>
+
+    <section id="problem-area">
+      <div id="question-display">
+        <span id="question-text">? × ? = ?</span>
+      </div>
+      <div id="answer-row">
+        <input
+          type="text"
+          id="answer-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          placeholder="こたえ"
+          autocomplete="off"
+          maxlength="2"
+        >
+        <button id="submit-btn">OK</button>
+      </div>
+    </section>
+
+    <div id="stats-panel">
+      <div class="stat-box">
+        <div class="stat-label">STAGE</div>
+        <div class="stat-value" id="stage-display">1</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">COMBO</div>
+        <div class="stat-value" id="streak-display">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">TIME</div>
+        <div class="stat-value" id="timer-display">6.0</div>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="overlay">
+    <div id="overlay-box">
+      <div id="overlay-title">Sotaro craft 99</div>
+      <div id="overlay-body">九九バトルゲーム！<br>答えを素早く入力して<br>モンスターを倒せ！</div>
+      <button id="overlay-btn">スタート！</button>
+    </div>
+  </div>
+
+  <div id="enemy-down-banner">ENEMY DOWN!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
